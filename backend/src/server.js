@@ -6,10 +6,23 @@ const accountRoutes = require("./routes/accountRoutes");
 const errorHandler = require("./middleware/errorHandler");
 
 const app = express();
+const rawClientUrl = process.env.CLIENT_URL || "";
+const allowedOrigins = rawClientUrl
+  .split(",")
+  .map((url) => url.trim().replace(/^"+|"+$/g, ""))
+  .filter(Boolean);
+
+const defaultDevOrigins = ["http://localhost:5173", "http://localhost:5175"];
+const corsOrigins = allowedOrigins.length ? allowedOrigins : defaultDevOrigins;
 
 app.use(
   cors({
-    origin: process.env.CLIENT_URL || "*",
+    origin(origin, callback) {
+      if (!origin || corsOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+      return callback(new Error(`CORS blocked for origin: ${origin}`));
+    },
   })
 );
 app.use(express.json());
