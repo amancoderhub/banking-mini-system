@@ -1,11 +1,14 @@
 import { useState } from "react";
 
 export default function AccountForm({ onSubmit, loading }) {
-  const [form, setForm] = useState({
+  const initialForm = {
     accountNo: "",
     holderName: "",
     balance: "",
     isKYCVerified: false,
+  };
+  const [form, setForm] = useState({
+    ...initialForm,
   });
 
   const handleChange = (e) => {
@@ -16,12 +19,15 @@ export default function AccountForm({ onSubmit, loading }) {
     }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    onSubmit({
+    const ok = await onSubmit({
       ...form,
       balance: form.balance === "" ? 0 : Number(form.balance),
     });
+    if (ok) {
+      setForm(initialForm);
+    }
   };
 
   return (
@@ -35,7 +41,7 @@ export default function AccountForm({ onSubmit, loading }) {
           value={form.accountNo}
           onChange={handleChange}
           required
-          placeholder="e.g. 1001"
+          placeholder="e.g. 9876543210"
         />
       </label>
 
